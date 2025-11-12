@@ -527,6 +527,7 @@ typedef struct cgltf_material
 	cgltf_texture_view normal_texture;
 	cgltf_texture_view occlusion_texture;
 	cgltf_texture_view emissive_texture;
+	cgltf_texture_view lightmap_texture;
 	cgltf_float emissive_factor[3];
 	cgltf_alpha_mode alpha_mode;
 	cgltf_float alpha_cutoff;
@@ -4514,6 +4515,11 @@ static int cgltf_parse_json_material(cgltf_options* options, jsmntok_t const* to
 			i = cgltf_parse_json_texture_view(options, tokens, i + 1, json_chunk,
 				&out_material->emissive_texture);
 		}
+		else if (cgltf_json_strcmp(tokens + i, json_chunk, "lightmapTexture") == 0)
+		{
+			i = cgltf_parse_json_texture_view(options, tokens, i + 1, json_chunk,
+				&out_material->lightmap_texture);
+		}
 		else if (cgltf_json_strcmp(tokens + i, json_chunk, "alphaMode") == 0)
 		{
 			++i;
@@ -4530,6 +4536,11 @@ static int cgltf_parse_json_material(cgltf_options* options, jsmntok_t const* to
 				out_material->alpha_mode = cgltf_alpha_mode_blend;
 			}
 			++i;
+		}
+		else if (cgltf_json_strcmp(tokens + i, json_chunk, "lightmapTexture") == 0)
+		{
+			i = cgltf_parse_json_texture_view(options, tokens, i + 1, json_chunk,
+				&out_material->lightmap_texture);
 		}
 		else if (cgltf_json_strcmp(tokens + i, json_chunk, "alphaCutoff") == 0)
 		{
@@ -6454,6 +6465,7 @@ static int cgltf_fixup_pointers(cgltf_data* data)
 	{
 		CGLTF_PTRFIXUP(data->materials[i].normal_texture.texture, data->textures, data->textures_count);
 		CGLTF_PTRFIXUP(data->materials[i].emissive_texture.texture, data->textures, data->textures_count);
+		CGLTF_PTRFIXUP(data->materials[i].lightmap_texture.texture, data->textures, data->textures_count);
 		CGLTF_PTRFIXUP(data->materials[i].occlusion_texture.texture, data->textures, data->textures_count);
 
 		CGLTF_PTRFIXUP(data->materials[i].pbr_metallic_roughness.base_color_texture.texture, data->textures, data->textures_count);
